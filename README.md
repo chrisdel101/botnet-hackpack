@@ -1,7 +1,6 @@
 # SIMPLE C&C BOTNET
 This hackpack will walk you through implementing a basic framework that fundamentally characterizes a botnet. It might help if you've worked with C before. If you liked this tutorial, be sure to star this repo!
 
-Note: Don't use anything you learn here for malevolent purposes. This hackpack is solely a case study of botnets for educational purposes. The concepts learned in this hackpack have far reaching use cases (basically anything having to do with networking). Most importantly, this hackpack is meant to be tested and deployed locally (so please don't share anything you build related to this hackpack with other hackers). Privacy is important so please respect it.
 
 ## What is a botnet?
 Before you build a botnet, its important to understand what a botnet is. A botnet is a network of computers that are capable of recieving commands remotely and deploying them locally. Optionally, they can choose to relay information back to other nodes in the network. They've been used for everything from Distributed Denial of Service attacks to widely deploying spyware. You may have heard of many botnets in the past. Most prominent are perhaps the Mirai and Gameover Zeus which controlled 3.8 thousand and 3.6 million IoT devices respectively. There is a lot of variance between how botnets implement certain tasks. But in order to build our botnet successfully, we need to ensure the following features in our working network.
@@ -26,8 +25,45 @@ This hackpack will primarily deal with implementing the client malware. For the 
 ### Slave
 Let's move on to the more interesting bit: recieving and executing remote commands (We'll worry about disguising our malware later). The goal here is to make our slave node as simple as possible and adhere to the requirements detailed above. Note that many constants have been defined in lib/macros.h so feel free to use those. All implemented function signatures can be found in either lib/connect.h or lib/utils.h. 
 
+### Running in C
+First we need reminder how to compile and run c.
+
+##### Compile
+We combile all the files together and output a binary. This combines them into a package `botnet-tutorial`.
+
+- `gcc -g bot.c lib/connect.c lib/utils.c -o botnet-tutorial -lcurl`
+
+If we remove the `-o` section we get the regular `a.out`.
+
+We aslo need that `-lcurl` command to link the curl commands in here.
+
+Why? The curl stuff is compiled binary and requires _linking_. Or we get `undefined reference to `curl_easy_init` errors.
+ 
+##### Run with debugger
+
+After we have the linking and exec made without errors we can run it easily.
+This should be `./botnet-tutorial`, but we want to use the debugger. It seems the C++ extension does not work out of the box as is.
+
+We require adding `gbd`
+
+    sudo apt install gdb
+
+Then we need to use `launch.json` to call a `task.json` since we can the degugger to also compile (and run).
+We can link to the task using `"preLaunchTask": "build botnet-tutorial`.
+
 ### 1. Initiation
-Open the bot.c file. When starting a new node in our server, we should probably name it so master knows which clients to deploy commands to. There are many naming conventions that can be used. Using an IP address is probably the best because it's a unique identifier for each client. However, to make things more readable for regular humans, let's use the computer's username. Using the C function `getenv()` with argument `"USER"` returns whatever the computer has stored in the USER environment variable. This is one place the user's username is stored so let's use that. Also, now that your slave is running, let's find master. To do this, we must know our master's IP address. Every network device has an IP address. It's responsible for identifying other nodes and location addressing. Further, master can have many servers running at different ports. So, not only do we have to connect to master, but we should also specify the correct port. This port is chosen by master but can be changed. In this hackpack, we want to test locally. So, we'll use your computer as our network. Every computer's local IP address (which "localhost" also resolves to) is `"127.0.0.1"`. In master, I specified it to run on port `9999`. With these three things (master ip address, master port, and slave name), we can start a communications pipeline between the server and client called a socket. Pass these three arguments into the function `init_socket()` to create a socket. `init_function()` is not a builtin C command. Rather, we need to implement it. Then, we need to allocate some space on the stack to hold incoming messages. Let's be quite generous here and use around 10KB of stack space. Call this stack pointer `msg`. Lastly, there's a `printf` statement to indicate that all is going well.
+Open the bot.c file. When starting a new node in our server, we should probably name it so master knows which clients to deploy commands to. There are many naming conventions that can be used. Using an IP address is probably the best because it's a unique identifier for each client. However, to make things more readable for regular humans, let's use the computer's username. 
+
+Using the C function `getenv()` with argument `"USER"` returns whatever the computer has stored in the USER environment variable. This is one place the user's username is stored so let's use that. 
+
+~~Also, now that your slave is running, let's find master~~. Nothing is running yet.
+
+To do this, we must know our master's IP address. Every network device has an IP address. It's responsible for identifying other nodes and location addressing. Further, master can have many servers running at different ports. So, not only do we have to connect to master, but we should also specify the correct port. This port is chosen by master but can be changed. In this hackpack, we want to test locally. So, we'll use your computer as our network. Every computer's local IP address (which "localhost" also resolves to) is `"127.0.0.1"`. In master, I specified it to run on port `9999`. With these three things (master ip address, master port, and slave name), we can start a communications pipeline between the server and client called a socket. Pass these three arguments into the function `init_socket()` to create a socket. `init_function()` is not a builtin C command. Rather, we need to implement it. Then, we need to allocate some space on the stack to hold incoming messages. Let's be quite generous here and use around 10KB of stack space. Call this stack pointer `msg`. Lastly, there's a `printf` statement to indicate that all is going well.
+
+__connect.c_
+Implement `init_channel`
+
+
 
 
 ```

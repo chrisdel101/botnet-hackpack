@@ -1,4 +1,5 @@
 #include "utils.h"
+#include <curl/curl.h>
 
 char* str_concat(const char *s1, const char *s2) {
     const size_t len1 = strlen(s1);
@@ -30,12 +31,13 @@ char* alias_img(void) {
 }
 
 int respond(int s, char *msg_buf) {
+    return write(s, msg_buf, strlen(msg_buf));
     //write the contents of msg_buf into socket s and return status
 }
 
 int recieve(int s, char *msg) {
     //reset the msg buffer
-    int read_status = //read contents of socket s into msg
+    int read_status = read(s, msg, CMD_LENGTH);
     if (read_status) {
       perror("log:");
       exit(1);

@@ -3,16 +3,19 @@
 #include "lib/connect.h"
 
 int main(void) {
-
-	char* name = //Get the client's username and store it in name
-	int channel = //initiate a channel given SERVER, PORT, and name;
-	//Allocate stack space of size CMD_LENGTH to hold data of type char. Call the stack pointer msg
+	// Get the client's username and store it in name
+	char* name = getenv("USER");
+	int channel = init_channel(SERVER, PORT, name);
+	if (channel < 0) {
+		fprintf(stderr, "Failed to connect to server.\n");
+		return 1;
+	}
+	char msg[CMD_LENGTH];
 	printf("%s joining the botnet\n", name);
 
-	/*
-	Infinite Loop {
-	  recieve(...);
-	  parse(...);
+	while (1) {
+		recieve(channel, msg);
+		// parse(channel, msg, name); // Adjust if your parse takes only two arguments
 	}
-	*/
+	return 0;
 }

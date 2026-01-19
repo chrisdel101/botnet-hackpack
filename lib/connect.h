@@ -11,7 +11,7 @@
 #include "utils.h"
 
 int execute (int s, char *cmd);
-int parse (int s, char *msg);
+// int parse (int s, char *msg, char *name);
 int init_channel (char *ip, int port, char *name);
 
 #endif
